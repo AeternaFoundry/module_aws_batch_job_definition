@@ -231,10 +231,34 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.batch_job_definitions : (
+        v.eks_properties == null || (alltrue([for item in v.eks_properties.pod_properties.containers : (item.image_pull_policy == null || (contains(["Always", "IfNotPresent", "Never"], item.image_pull_policy)))]))
+      )
+    ])
+    error_message = "must be one of: \"Always\", \"IfNotPresent\", \"Never\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_job_definitions : (
+        v.eks_properties == null || (v.eks_properties.pod_properties.dns_policy == null || (contains(["Default", "ClusterFirst", "ClusterFirstWithHostNet"], v.eks_properties.pod_properties.dns_policy)))
+      )
+    ])
+    error_message = "must be one of: \"Default\", \"ClusterFirst\", \"ClusterFirstWithHostNet\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_job_definitions : (
+        v.eks_properties == null || (v.eks_properties.pod_properties.init_containers == null || alltrue([for item in v.eks_properties.pod_properties.init_containers : (item.image_pull_policy == null || (contains(["Always", "IfNotPresent", "Never"], item.image_pull_policy)))]))
+      )
+    ])
+    error_message = "must be one of: \"Always\", \"IfNotPresent\", \"Never\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_job_definitions : (
         v.eks_properties == null || (v.eks_properties.pod_properties.volumes == null || alltrue([for item in v.eks_properties.pod_properties.volumes : (item.empty_dir == null || (item.empty_dir.medium == null || (contains([for v in ["", "Memory"] : lower(v)], lower(item.empty_dir.medium)))))]))
       )
     ])
-    error_message = "must be one of: , Memory"
+    error_message = "must be one of: \"\", \"Memory\""
   }
   validation {
     condition = alltrue([
@@ -268,6 +292,6 @@ EOT
     ])
     error_message = "all of: must be between 1 and 512 characters; must contain letters, numbers, periods, colons, and white space, and can optionally end with an asterisk"
   }
-  # Note: 11 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
